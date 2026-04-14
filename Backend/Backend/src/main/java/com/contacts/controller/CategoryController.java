@@ -1,10 +1,11 @@
 package com.contacts.controller;
 
+import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import java.util.List;
+import jakarta.validation.Valid;
 
 import com.contacts.dto.CategoryDto;
 import com.contacts.service.CategoryService;
@@ -31,13 +32,13 @@ public class CategoryController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/admin/categories")
-    public ResponseEntity<CategoryDto> create(@RequestBody @javax.validation.Valid CategoryDto dto) {
+    public ResponseEntity<CategoryDto> create(@RequestBody @Valid CategoryDto dto) {
         return ResponseEntity.status(201).body(service.create(dto));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/admin/categories/{id}")
-    public ResponseEntity<CategoryDto> update(@PathVariable Long id, @RequestBody @javax.validation.Valid CategoryDto dto) {
+    public ResponseEntity<CategoryDto> update(@PathVariable Long id, @RequestBody @Valid CategoryDto dto) {
         return ResponseEntity.ok(service.update(id, dto));
     }
 

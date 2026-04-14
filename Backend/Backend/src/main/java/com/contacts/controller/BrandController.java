@@ -4,6 +4,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 import java.util.List;
 
 import com.contacts.dto.BrandDto;
@@ -31,13 +32,13 @@ public class BrandController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/admin/brands")
-    public ResponseEntity<BrandDto> create(@RequestBody @javax.validation.Valid BrandDto dto) {
+    public ResponseEntity<BrandDto> create(@RequestBody @Valid BrandDto dto) {
         return ResponseEntity.status(201).body(service.create(dto));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/admin/brands/{id}")
-    public ResponseEntity<BrandDto> update(@PathVariable Long id, @RequestBody @javax.validation.Valid BrandDto dto) {
+    public ResponseEntity<BrandDto> update(@PathVariable Long id, @RequestBody @Valid BrandDto dto) {
         return ResponseEntity.ok(service.update(id, dto));
     }
 

@@ -1,6 +1,6 @@
 package com.contacts.dto;
 
-import javax.validation.constraints.*;
+import jakarta.validation.constraints.*;
 import lombok.*;
 
 @Data
