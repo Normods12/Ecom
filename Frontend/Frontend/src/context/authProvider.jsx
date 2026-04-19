@@ -1,41 +1,68 @@
-import { useState } from "react";
-import { AuthContext } from "./authContext";
-import { getUser, getRole, logout as logoutUtil } from "../utils/authUtil";
-import { getToken } from "../utils/tokenHelper.js";
+import { useState, useEffect } from "react";
+import { AuthContext } from "./AuthContext";
+import { getToken, removeToken } from "../utils/tokenHelper";
+
+const parseJwt = (token) => {
+  try {
+    return JSON.parse(atob(token.split(".")[1]));
+  } catch (err) {
+    return null;
+  }
+};
+
+const getUserFromToken = (token) => {
+  if (!token) return null;
+  const decoded = parseJwt(token);
+  if (!decoded) return null;
+  return {
+    email: decoded.sub,
+    role: decoded.role,
+    name: decoded.name || decoded.sub
+  };
+};
 
 export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [token, setTokenState] = useState(getToken());
+  const [role, setRole] = useState(null);
 
-  const [user, setUser] = useState(getUser());
-  const [role, setRole] = useState(getRole());
-  const [isAuthenticated, setIsAuthenticated] = useState(!!getToken());
+  useEffect(() => {
+    const storedToken = getToken();
+    if (storedToken) {
+      const userData = getUserFromToken(storedToken);
+      setUser(userData);
+      setRole(userData?.role);
+      setTokenState(storedToken);
+    }
+  }, []);
 
-  const login = () => {
-    const userData = getUser();
-
-    console.log("LOGIN USER DATA:", userData);
-
-    if (!userData) return;
-
+  const login = (newToken) => {
+    localStorage.setItem("token", newToken);
+    setTokenState(newToken);
+    const userData = getUserFromToken(newToken);
     setUser(userData);
-    setRole(userData.role);
-    setIsAuthenticated(true);
+    setRole(userData?.role);
+    localStorage.setItem("user", JSON.stringify(userData));
   };
 
   const logout = () => {
-    logoutUtil();
+    removeToken();
+    localStorage.removeItem("user");
     setUser(null);
+    setTokenState(null);
     setRole(null);
-    setIsAuthenticated(false);
+    window.location.href = "/login";
   };
 
   return (
     <AuthContext.Provider
       value={{
         user,
+        token,
         role,
-        isAuthenticated,
         login,
-        logout
+        logout,
+        isAuthenticated: !!token
       }}
     >
       {children}

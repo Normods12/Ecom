@@ -1,28 +1,34 @@
-import API from "../api/axios";
+import api from "../api/axios";
 
-// Register user
-export const registerUser = async (userData) => {
+export const loginUser = async (credentials) => {
   try {
-    const res = await API.post("/register", userData);
-    return res.data;
+    const res = await api.post("/login", credentials);
+    const data = res.data;
+    if (data.token) {
+      return data.token;
+    }
+    throw new Error(data.message || "Login failed");
   } catch (error) {
-    throw error.response?.data || "Registration failed";
+    const message = error.response?.data?.message || error.message || "Login failed";
+    throw new Error(message);
   }
 };
 
-// Login user (returns JWT token)
-export const loginUser = async (credentials) => {
+export const registerUser = async (userData) => {
   try {
-    const res = await API.post("/login", credentials);
-
-    const token = res.data;
-
-    if (token && token !== "Fail") {
-      localStorage.setItem("token", token);
-    }
-
-    return token;
+    const res = await api.post("/register", userData);
+    return res.data;
   } catch (error) {
-    throw error.response?.data || "Login failed";
+    const message = error.response?.data?.message || error.response?.data || "Registration failed";
+    throw new Error(message);
+  }
+};
+
+export const getCurrentUser = async () => {
+  try {
+    const res = await api.get("/auth/me");
+    return res.data;
+  } catch (error) {
+    throw error;
   }
 };

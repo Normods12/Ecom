@@ -37,13 +37,11 @@ public class OrderController {
         return ResponseEntity.ok(orderService.getOrderById(userEmail, id));
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/admin/orders")
     public ResponseEntity<List<OrderDto>> getAllOrders() {
         return ResponseEntity.ok(orderService.getAllOrders());
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/admin/orders/{id}/status")
     public ResponseEntity<OrderDto> updateOrderStatus(@PathVariable Long id, 
                                                      @Valid @RequestBody UpdateOrderStatusRequest request) {

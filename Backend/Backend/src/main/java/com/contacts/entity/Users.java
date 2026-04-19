@@ -87,7 +87,7 @@ public class Users {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String firstName;
     @Column(nullable = true)
     private String lastName;
@@ -100,7 +100,7 @@ public class Users {
     }
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = true)
     private Role role;
     @Column(updatable = false)
     @CreatedDate

@@ -4,6 +4,7 @@ import com.contacts.dto.*;
 import com.contacts.entity.*;
 import com.contacts.exception.*;
 import com.contacts.repository.*;
+import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,7 +35,14 @@ public class CartService {
 
     public CartDto addToCart(String userEmail, AddToCartRequest request) {
         Users user = userRepo.findByEmail(userEmail);
-        Cart cart = getOrCreateCart(user);
+        Cart cart = cartRepo.findByUserIdWithItems(user.getId());
+
+        if (cart == null) {
+            cart = new Cart();
+            cart.setUser(user);
+            cart.setItems(new HashSet<>());
+            cart = cartRepo.save(cart);
+        }
 
         Product product = productRepo.findById(request.getProductId())
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + request.getProductId()));
@@ -46,6 +54,7 @@ public class CartService {
 
         Optional<CartItem> existingItem = cartItemRepo.findByCartIdAndProductId(cart.getId(), request.getProductId());
 
+        Long cartId = cart.getId();
         if (existingItem.isPresent()) {
             CartItem item = existingItem.get();
             int newQuantity = item.getQuantity() + request.getQuantity();
@@ -63,7 +72,8 @@ public class CartService {
             cartItemRepo.save(newItem);
         }
 
-        return toDto(cartRepo.findById(cart.getId()).get());
+        Cart freshCart = cartRepo.findByUserIdWithItems(user.getId());
+        return toDto(freshCart);
     }
 
     public CartDto updateCartItem(String userEmail, Long cartItemId, UpdateCartItemRequest request) {
@@ -110,7 +120,7 @@ public class CartService {
     }
 
     private Cart getOrCreateCart(Users user) {
-        Cart cart = cartRepo.findByUserId(user.getId());
+        Cart cart = cartRepo.findByUserIdWithItems(user.getId());
         if (cart == null) {
             cart = new Cart();
             cart.setUser(user);
@@ -121,9 +131,14 @@ public class CartService {
     }
 
     private CartDto toDto(Cart cart) {
-        List<CartItemDto> itemDtos = cart.getItems().stream()
-                .map(this::toCartItemDto)
-                .collect(Collectors.toList());
+        if (cart.getItems() == null || cart.getItems().isEmpty()) {
+            return new CartDto(cart.getId(), cart.getUser().getId(), new ArrayList<>(), 0.0);
+        }
+        
+        List<CartItemDto> itemDtos = new ArrayList<>();
+        for (CartItem item : cart.getItems()) {
+            itemDtos.add(toCartItemDto(item));
+        }
 
         double total = itemDtos.stream()
                 .mapToDouble(CartItemDto::getSubtotal)
